@@ -48,6 +48,23 @@ const Data = () => {
   const [horariosSIU, setHorariosSIU] = React.useState(initialHorariosSIU);
   const [skipSIU, setSkipSIU] = React.useState(getFromStorage("skipSIU") || false);
 
+  React.useEffect(() => {
+    if (window.__LUDO_PLAN_DATA__) {
+      setHorariosSIU(window.__LUDO_PLAN_DATA__);
+    }
+    // Notify parent frame (LUDO web) that we're ready to receive data
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'LUDO_PLAN_READY' }, '*');
+    }
+    const handler = (event) => {
+      if (event.data?.type !== "LUDO_PLAN_INIT") return;
+      const { horariosSIU: payload } = event.data;
+      if (payload) setHorariosSIU(payload);
+    };
+    window.addEventListener("message", handler);
+    return () => window.removeEventListener("message", handler);
+  }, []);
+
   // Getters que verifican contra el SIU del usuario
   const getters = React.useMemo(() => {
     const getMateria = (codigo) => {
