@@ -72,27 +72,21 @@ const MateriasDrawer = (props) => {
           bg={useColorModeValue("drawerbgalpha", "drawerbgdarkalpha")}
         >
           <Box pt={4} px={4}>
-            {skipSIU ? (
+            {skipSIU && !horariosSIU ? (
               <Button
                 w="100%"
                 colorScheme="primary"
-                onClick={() => {
-                  onClose();
-                  onOpenModal();
-                }}
+                onClick={() => { onClose(); onOpenModal(); }}
               >
                 Cargar horarios del SIU
               </Button>
             ) : (
-              horariosSIU && (
+              horariosSIU && !(window.parent !== window || !!window.ReactNativeWebView || !!window.__LUDO_EMBEDDED__) && (
                 <Button
                   w="100%"
                   rightIcon={<DeleteIcon />}
                   colorScheme="red"
-                  onClick={async () => {
-                    await removeHorariosSIU();
-                    onClose();
-                  }}
+                  onClick={async () => { await removeHorariosSIU(); onClose(); }}
                 >
                   Dejar de usar horarios del SIU
                 </Button>
